@@ -1,0 +1,62 @@
+<?php
+
+use CodeIgniter\Boot;
+use Config\Paths;
+
+/*
+ *---------------------------------------------------------------
+ * CHECK PHP VERSION
+ *---------------------------------------------------------------
+ */
+
+$minPhpVersion = '8.1';
+if (version_compare(PHP_VERSION, $minPhpVersion, '<')) {
+    $message = sprintf(
+        'Your PHP version must be %s or higher to run CodeIgniter. Current version: %s',
+        $minPhpVersion,
+        PHP_VERSION,
+    );
+
+    header('HTTP/1.1 503 Service Unavailable.', true, 503);
+    echo $message;
+
+    exit(1);
+}
+
+/*
+ *---------------------------------------------------------------
+ * SET THE CURRENT DIRECTORY
+ *---------------------------------------------------------------
+ */
+
+define('FCPATH', __DIR__ . DIRECTORY_SEPARATOR);
+
+// Ensure the current directory is pointing to the front controller's directory
+if (getcwd() . DIRECTORY_SEPARATOR !== FCPATH) {
+    chdir(FCPATH);
+}
+
+/*
+ *---------------------------------------------------------------
+ * BOOTSTRAP THE APPLICATION
+ *---------------------------------------------------------------
+ */
+
+// === FIX PATHS HERE ===
+// Path CI4 yang benar adalah: /app/Config/Paths.php
+$pathsConfig = realpath(__DIR__ . '/../app/Config/Paths.php');
+
+if ($pathsConfig === false) {
+    die("Paths.php tidak ditemukan. Pastikan struktur folder sebagai berikut:<br>
+         htdocs / crypto-app / app / Config / Paths.php");
+}
+
+// Load Paths.php
+require $pathsConfig;
+
+$paths = new Paths();
+
+// Load the framework bootstrap file
+require $paths->systemDirectory . '/Boot.php';
+
+exit(Boot::bootWeb($paths));
